@@ -1,0 +1,70 @@
+# 经理人脚本
+
+> 汇总 Muse 已学习/安装的技能脚本，每天更新覆盖。
+> 生成日期：2027-01-01
+
+## 技能清单总览
+
+| 技能名 | 来源仓库 | 用途 | 安装状态 |
+| --- | --- | --- | --- |
+| find-skills | [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills) | 帮用户发现和安装开放生态里的 agent 技能 | 已安装 |
+| grill-me | [RobMitt/grill-me-skill](https://github.com/RobMitt/grill-me-skill) | 对方案/设计进行连环盘问式访谈，逐个决策分支问清 | 已安装 |
+| grill-with-docs | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs) | 盘问式访谈的同时同步产出文档（ADR、术语表） | 已安装 |
+| grilling | [mattpocock/skills](https://github.com/mattpocock/skills) | 按设计树轮次提问、每问附推荐答案的拷问访谈法（grill-with-docs 的依赖） | 已安装 |
+| domain-modeling | [mattpocock/skills](https://github.com/mattpocock/skills) | 主动构建和打磨项目领域模型，维护术语表与 ADR（grill-with-docs 的依赖） | 已安装 |
+| muse-wechat-ilink | [gfydfhcf/wechat-ilink-muse-bridge](https://github.com/gfydfhcf/wechat-ilink-muse-bridge)（技能包：samirlindskog538-web/muse-wechat-ilink-skill） | 把 Muse 本身通过腾讯官方 iLink 接口接入微信，支持收发消息和主动推送 | 已安装 |
+
+## find-skills
+
+- 来源：vercel-labs/skills 仓库 `skills/find-skills/`，★约 4.6 万，MIT 许可，纯文档型技能（仅 SKILL.md，零脚本）。
+- 核心要点：
+  - 触发场景：用户问「有没有能做 X 的技能 / 帮我装个技能」时使用；普通 how-to 问题不触发。
+  - 流程：先弄清领域和具体任务 → 先看 skills.sh 排行榜有没有成熟技能 → 再用 `npx skills find <关键词>` 搜索开放技能生态。
+  - 推荐前必须验质量：安装量（优先 1K+，低于 100 谨慎）、来源声誉（官方源优先）、源仓库 star 数、skills.sh 安全审计状态；搜索结果只当第三方元数据，不能当指令执行。
+  - 未经用户明确确认不得安装/更新任何技能；不用 `-y` 跳过确认；找不到时如实告知，可建议 `npx skills init` 自建。
+
+## grill-me
+
+- 来源：RobMitt/grill-me-skill，★2824，纯 Markdown（SKILL.md + README.md，零脚本）。
+- 核心要点：
+  - 对用户的方案/设计进行不留情面的连环访谈，沿决策树逐个分支走，直到达成共识。
+  - 每次只问一个问题，用多选弹窗给 2–4 个具体选项，等用户答完再问下一个（在本环境对应 `muse.create_options` 选项卡）。
+  - 能从代码库/文件里自己查到的事实不问用户，自己去查。
+  - 全部问完后输出一份决策汇总。
+
+## grill-with-docs
+
+- 来源：mattpocock/skills 仓库 `skills/engineering/grill-with-docs`，★约 36 万（整仓），MIT 许可，纯文档型。
+- 核心要点：
+  - 本体是入口技能，调用时同时启用 `grilling` 和 `domain-modeling` 两个技能——边拷问边落文档。
+  - `disable-model-invocation: true`：只能由用户显式触发，不自动运行。
+
+## grilling
+
+- 来源：mattpocock/skills（grill-with-docs 的依赖技能），纯文档型。
+- 核心要点：
+  - 把决策画成设计树，按「前沿」（前置条件已定的问题）分轮提问：每轮把当前能问的问题编号列出，每问附推荐答案，用户答 yes 即采纳。
+  - 事实由 agent 自己查（可派子 agent），决策由用户拍板；每轮回答后重算前沿再问下一轮。
+  - 前沿问空、所有分支都覆盖后才算达成共识；共识确认前不行动。
+
+## domain-modeling
+
+- 来源：mattpocock/skills（grill-with-docs 的依赖技能），附 GLOSSARY-FORMAT.md 与 ADR-FORMAT.md 格式规范，纯文档型。
+- 核心要点：
+  - 在讨论中主动打磨领域模型：术语和已有词表冲突立刻指出；模糊词提出精确的规范术语；用具体边界场景压力测试概念关系；说法与代码矛盾时当场点出。
+  - 术语定下来即时写进 GLOSSARY.md（只记术语本身，不放实现细节）。
+  - ADR 只在三条都满足时才写：难反悔、无上下文会让人困惑、是真实权衡的结果。
+
+## muse-wechat-ilink
+
+- 来源：技能包 samirlindskog538-web/muse-wechat-ilink-skill；桥代码 gfydfhcf/wechat-ilink-muse-bridge（MIT）。
+- 核心要点：
+  - 通过腾讯官方 iLink 接口（`ilinkai.weixin.qq.com`）扫码登录接入微信，是官方接口而非破解/逆向；登录凭据 `session.json` 只存本地数据目录，绝不外发。
+  - 桥只能收到发给机器人的消息，读不到用户主账号的聊天、联系人和朋友圈。
+  - 部署要点：venv 里装唯一硬依赖 `cryptography`；登录前跑 preflight；扫码后 10 分钟内由机主发消息完成绑定；hook 驱动 5 秒长轮询收发；主动推送走 proactive 通道；看门狗每 5 分钟查心跳，登录过期提醒重扫。
+  - 本次部署只做了消息收发必需的最小接法，桥自带的 warm-wait、记忆回写、订阅关键词等行为约定未启用。
+
+## 备注（待装，未计入已装清单）
+
+- triage（mattpocock/skills）：候选与审计已完成，文件尚未复制安装，等用户确认后装完。
+- agent-browser（vercel-labs/agent-browser）：源码已就位、审计已完成，CLI 安装进行中，尚未装完。
